@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | Uptime &amp; SSL Monitor{% endblock %}
+{% block main_class %}flex items-center justify-center{% endblock %}
+
+{% block content %}
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl">
+        <!-- Brand Header -->
+        <div class="text-center mb-8">
+            <div
+                class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-white">Create an Account</h1>
+            <p class="text-sm text-slate-400 mt-1">Start monitoring your websites and SSL certificates</p>
+        </div>
+
+        <!-- Sign Up Form -->
+        <form method="post" action="{% url 'signup' %}" class="space-y-5">
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div>
+                <label for="id_username"
+                    class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                    Username
+                </label>
+                <input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}"
+                    autofocus required placeholder="Choose a username"
+                    class="w-full bg-slate-950 border {% if form.username.errors %}border-rose-500{% else %}border-slate-700{% endif %} rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                {% if form.username.errors %}
+                <p class="mt-1.5 text-xs text-rose-400">{{ form.username.errors.0 }}</p>
+                {% else %}
+                <p class="mt-1.5 text-xs text-slate-500">150 characters or fewer. Letters, digits and @/./+/-/_ only.
+                </p>
+                {% endif %}
+            </div>
+            <!-- Email -->
+            <div>
+                <label for="id_email" class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                    Email Address
+                </label>
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required
+                    placeholder="you@example.com"
+                    class="w-full bg-slate-950 border {% if form.email.errors %}border-rose-500{% else %}border-slate-700{% endif %} rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                {% if form.email.errors %}
+                <p class="mt-1.5 text-xs text-rose-400">{{ form.email.errors.0 }}</p>
+                {% else %}
+                <p class="mt-1.5 text-xs text-slate-500">Downtime and SSL expiration alerts will be sent here.</p>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="id_password1"
+                    class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                    Password
+                </label>
+                <input type="password" name="password1" id="id_password1" required placeholder="••••••••"
+                    class="w-full bg-slate-950 border {% if form.password1.errors %}border-rose-500{% else %}border-slate-700{% endif %} rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                {% if form.password1.errors %}
+                <p class="mt-1.5 text-xs text-rose-400">{{ form.password1.errors.0 }}</p>
+                {% else %}
+                <p class="mt-1.5 text-xs text-slate-500">At least 8 characters. Cannot be entirely numeric or too
+                    common.</p>
+                {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="id_password2"
+                    class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">
+                    Confirm Password
+                </label>
+                <input type="password" name="password2" id="id_password2" required placeholder="••••••••"
+                    class="w-full bg-slate-950 border {% if form.password2.errors %}border-rose-500{% else %}border-slate-700{% endif %} rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                {% if form.password2.errors %}
+                <p class="mt-1.5 text-xs text-rose-400">{{ form.password2.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm py-2.5 rounded-lg shadow-lg shadow-indigo-500/20 transition cursor-pointer">
+                Create Account
+            </button>
+        </form>
+
+        <!-- Footer Link to Login -->
+        <div class="mt-6 pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
+            Already have an account? <a href="{% url 'login' %}"
+                class="text-indigo-400 hover:underline font-medium">Sign in</a>
+        </div>
+    </div>
+{% endblock %}

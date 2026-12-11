@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020617">
+    <title>{% block title %}Uptime &amp; SSL Monitor{% endblock %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-950 text-slate-100 flex flex-col min-h-screen">
+    <header class="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+            <div class="flex justify-between items-center h-16">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-3 text-white font-semibold">
+                    <span class="flex items-center justify-center h-9 w-9 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400" aria-hidden="true">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h4l3-8 4 16 3-8h4" />
+                        </svg>
+                    </span>
+                    <span>Uptime <span class="text-indigo-400">&amp;</span> SSL Monitor</span>
+                </a>
+
+                <div class="hidden sm:flex items-center gap-5">
+                    {% if request.customer %}
+                        <a href="{% url 'dashboard' %}" class="text-sm text-slate-300 hover:text-white transition">Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-sm text-slate-300 hover:text-white transition">Sign in</a>
+                        <a href="{% url 'signup' %}" class="text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-lg transition">Create account</a>
+                    {% endif %}
+                </div>
+
+                <button id="mobile-menu-btn" type="button" class="sm:hidden p-2 text-slate-300 hover:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Open navigation menu" aria-controls="mobile-menu" aria-expanded="false">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden sm:hidden border-t border-slate-800 py-3 space-y-1">
+                {% if request.customer %}
+                    <a href="{% url 'dashboard' %}" class="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-900 hover:text-white">Dashboard</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-900 hover:text-white">Sign in</a>
+                    <a href="{% url 'signup' %}" class="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-900 hover:text-white">Create account</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 {% block main_class %}{% endblock %}">
+        {% if messages %}
+            <div class="mb-6 space-y-3" aria-live="polite">
+                {% for message in messages %}
+                    <div class="p-4 rounded-lg border text-sm {% if 'error' in message.tags %}bg-rose-950/60 border-rose-800 text-rose-300{% elif 'warning' in message.tags %}bg-amber-950/60 border-amber-800 text-amber-300{% else %}bg-emerald-950/60 border-emerald-800 text-emerald-300{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-800 py-5 text-center text-xs text-slate-500">
+        &copy; {% now "Y" %} Uptime &amp; SSL Monitor
+    </footer>
+
+    <script>
+        const menuButton = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (menuButton && mobileMenu) {
+            menuButton.addEventListener('click', () => {
+                const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+                menuButton.setAttribute('aria-expanded', String(!isExpanded));
+                menuButton.setAttribute('aria-label', isExpanded ? 'Open navigation menu' : 'Close navigation menu');
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

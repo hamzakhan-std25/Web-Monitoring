@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Uptime &amp; SSL Monitor{% endblock %}
+
+{% block content %}
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Uptime & SSL Monitor</h1>
+                <p class="text-slate-400 text-sm">Logged in as {{ request.customer.full_name }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                {% if request.user.is_staff %}
+                    <a href="/admin/" class="text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg border border-slate-700 transition">
+                        Django Admin →
+                    </a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-800/80 px-4 py-2 rounded-lg transition cursor-pointer">
+                        Logout
+                    </button>
+                </form>
+                <form method="post" action="{% url 'ping_user_sites' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg transition cursor-pointer">
+                        ↻ Check All Now
+                    </button>
+                </form>
+            </div>
+        </div>
+        <!-- Add Site Form -->
+        <form method="post" class="bg-slate-900 border border-slate-800 p-5 rounded-xl mb-8 flex flex-wrap gap-4 items-end">
+            {% csrf_token %}
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs text-slate-400 mb-1">Site Name</label>
+                <input type="text" name="name" placeholder="e.g. Portfolio" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="flex-1 min-w-[250px]">
+                <label class="block text-xs text-slate-400 mb-1">URL (with https://)</label>
+                <input type="url" name="url" placeholder="https://example.com" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm px-5 py-2 mt-4 rounded-lg">
+                + Add Site
+            </button>
+        </form>
+
+        <!-- Monitored Sites Grid -->
+        <div class="grid gap-4 md:grid-cols-2">
+            {% for site in sites %}
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="font-semibold text-lg text-white">{{ site.name }}</h2>
+                            <a href="{{ site.url }}" target="_blank" class="text-xs text-indigo-400 hover:underline">{{ site.url }}</a>
+                        </div>
+                                                <div class="flex items-center gap-2">
+                            <form method="post" action="{% url 'ping_one_site' site.id %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" title="Ping this site now" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                                    ↻ Ping
+                                </button>
+                            </form>
+
+                            {% if site.latest_log %}
+                                {% if site.latest_log.is_up %}
+                                    <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+                                        UP ({{ site.latest_log.status_code }})
+                                    </span>
+                                {% else %}
+                                    <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-950 text-rose-400 border border-rose-800">
+                                        DOWN
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-800 text-slate-400">
+                                    PENDING
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 mt-5 pt-4 border-t border-slate-800 text-sm">
+                        <div>
+                            <span class="text-xs text-slate-400 block">Uptime</span>
+                            <span class="font-semibold text-slate-200">{{ site.uptime_pct }}%</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Avg Latency</span>
+                            <span class="font-semibold text-slate-200">
+                                {% if site.avg_latency %}{{ site.avg_latency|floatformat:0 }} ms{% else %}—{% endif %}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">SSL Expires</span>
+                            <span class="font-semibold {% if site.ssl_days_remaining and site.ssl_days_remaining < 14 %}text-amber-400{% else %}text-slate-200{% endif %}">
+                                {% if site.ssl_days_remaining is not None %}{{ site.ssl_days_remaining }} days{% else %}—{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-slate-400 col-span-2 text-center py-8">No sites added yet. Use the form above to add one!</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
